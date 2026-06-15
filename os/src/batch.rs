@@ -2,10 +2,11 @@
 
 use crate::sbi::shutdown;
 use crate::sync::UPSafeCell;
-use crate::trap::TrapContext;
+use crate::syscall::print_syscall_counter;
+use crate::timer::{get_time, ticks_to_ms};
+use crate::trap::{TrapContext, print_exception_counter};
 use core::arch::asm;
 use lazy_static::*;
-
 const USER_STACK_SIZE: usize = 4096 * 2;
 const KERNEL_STACK_SIZE: usize = 4096 * 2;
 const MAX_APP_NUM: usize = 16;
@@ -51,6 +52,7 @@ impl UserStack {
 struct AppManager {
     num_app: usize,
     current_app: usize,
+    app_start_time: usize,
     app_start: [usize; MAX_APP_NUM + 1],
 }
 
@@ -70,6 +72,8 @@ impl AppManager {
     fn load_app(&self, app_id: usize) {
         if app_id >= self.num_app {
             println!("All applications completed!");
+            print_syscall_counter();
+            print_exception_counter();
             shutdown(false);
         }
         println!("[kernel] Loading app_{}", app_id);
@@ -100,6 +104,30 @@ impl AppManager {
     pub fn move_to_next_app(&mut self) {
         self.current_app += 1;
     }
+
+    fn record_app_start(&mut self, app_id: usize) {
+        self.app_start_time = get_time();
+        INFO!(
+            "[kernel] app_{} started at {} ticks",
+            app_id,
+            self.app_start_time
+        );
+    }
+
+    fn report_current_app_elapsed(&self) {
+        let app_id = self.current_app.saturating_sub(1);
+        let end_time = get_time();
+        let elapsed = end_time.saturating_sub(self.app_start_time);
+        let (elapsed_ms, elapsed_ms_frac) = ticks_to_ms(elapsed);
+        INFO!(
+            "[kernel] app_{} finished at {} ticks, elapsed {} ticks, consumed {}.{:04} ms",
+            app_id,
+            end_time,
+            elapsed,
+            elapsed_ms,
+            elapsed_ms_frac
+        );
+    }
 }
 
 lazy_static! {
@@ -117,6 +145,7 @@ lazy_static! {
             AppManager {
                 num_app,
                 current_app: 0,
+                app_start_time: 0,
                 app_start,
             }
         })
@@ -126,6 +155,21 @@ lazy_static! {
 /// init batch subsystem
 pub fn init() {
     print_app_info();
+}
+
+/// Get the index of the app that will be loaded next.
+pub fn get_current_app() -> usize {
+    APP_MANAGER.exclusive_access().get_current_app()
+}
+
+/// Check whether an address belongs to the current app load area.
+pub fn is_app_address(addr: usize) -> bool {
+    addr >= APP_BASE_ADDRESS && addr < APP_BASE_ADDRESS + APP_SIZE_LIMIT
+}
+
+/// Report elapsed ticks for the app that is currently running.
+pub fn report_current_app_elapsed() {
+    APP_MANAGER.exclusive_access().report_current_app_elapsed();
 }
 
 /// print apps info
@@ -139,6 +183,7 @@ pub fn run_next_app() -> ! {
     let current_app = app_manager.get_current_app();
     app_manager.load_app(current_app);
     app_manager.move_to_next_app();
+    app_manager.record_app_start(current_app);
     drop(app_manager);
     // before this we have to drop local variables related to resources manually
     // and release the resources

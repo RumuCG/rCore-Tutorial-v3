@@ -30,6 +30,7 @@ mod logging;
 mod sbi;
 mod sync;
 pub mod syscall;
+mod timer;
 pub mod trap;
 
 global_asm!(include_str!("entry.asm"));

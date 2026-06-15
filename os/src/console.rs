@@ -33,3 +33,53 @@ macro_rules! println {
         $crate::console::print(format_args!(concat!($fmt, "\n") $(, $($arg)+)?));
     }
 }
+
+/// print a trace-level colored line
+#[macro_export]
+macro_rules! TRACE {
+    ($fmt: literal $(, $($arg: tt)+)?) => {
+        $crate::console::print(format_args!(
+            concat!("\x1B[90m[TRACE] ", $fmt, "\x1B[0m\n") $(, $($arg)+)?
+        ));
+    }
+}
+
+/// print a debug-level colored line
+#[macro_export]
+macro_rules! DEBUG {
+    ($fmt: literal $(, $($arg: tt)+)?) => {
+        $crate::console::print(format_args!(
+            concat!("\x1B[32m[DEBUG] ", $fmt, "\x1B[0m\n") $(, $($arg)+)?
+        ));
+    }
+}
+
+/// print an info-level colored line
+#[macro_export]
+macro_rules! INFO {
+    ($fmt: literal $(, $($arg: tt)+)?) => {
+        $crate::console::print(format_args!(
+            concat!("\x1B[34m[ INFO] ", $fmt, "\x1B[0m\n") $(, $($arg)+)?
+        ));
+    }
+}
+
+/// print a warn-level colored line
+#[macro_export]
+macro_rules! WARN {
+    ($fmt: literal $(, $($arg: tt)+)?) => {
+        $crate::console::print(format_args!(
+            concat!("\x1B[93m[ WARN] ", $fmt, "\x1B[0m\n") $(, $($arg)+)?
+        ));
+    }
+}
+
+/// print an error-level colored line
+#[macro_export]
+macro_rules! ERROR {
+    ($fmt: literal $(, $($arg: tt)+)?) => {
+        $crate::console::print(format_args!(
+            concat!("\x1B[31m[ERROR] ", $fmt, "\x1B[0m\n") $(, $($arg)+)?
+        ));
+    }
+}
