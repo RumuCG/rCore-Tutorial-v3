@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["clear_bss","rust_main"],"macro":["DEBUG","ERROR","INFO","TRACE","WARN","print","println"],"mod":["batch","console","lang_items","logging","sbi","sync","syscall","timer","trap"]};

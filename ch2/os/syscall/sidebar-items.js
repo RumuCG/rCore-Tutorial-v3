@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_SYSCALL_ID","SYSCALL_EXIT","SYSCALL_GET_TASK_INFO","SYSCALL_WRITE"],"fn":["print_syscall_counter","record_syscall","syscall"],"mod":["fs","process"],"struct":["SYSCALL_COUNTER"]};
