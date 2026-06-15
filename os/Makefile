@@ -42,7 +42,7 @@ endif
 
 env:
 	(rustup target list | grep "riscv64gc-unknown-none-elf (installed)") || rustup target add $(TARGET)
-	cargo install cargo-binutils --vers =0.3.3
+	(command -v rust-objcopy && command -v rust-objdump) || cargo install cargo-binutils --vers 0.3.3 --locked
 	rustup component add rust-src
 	rustup component add llvm-tools-preview
 

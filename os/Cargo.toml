@@ -9,3 +9,7 @@ edition = "2018"
 [dependencies]
 riscv = { git = "https://github.com/rcore-os/riscv", features = ["inline-asm"] }
 lazy_static = { version = "1.4.0", features = ["spin_no_std"] }
+log = { version = "=0.4.17", default-features = false }
+
+[build-dependencies]
+regex = "=1.7.3"
